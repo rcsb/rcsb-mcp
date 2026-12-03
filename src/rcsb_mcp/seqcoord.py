@@ -266,7 +266,7 @@ async def rcsb_seqcoord_annotations(
                 "can differ from the author's (6M0J: author chain E is B); entity ids number "
                 "polymer entities only.")
     result: dict[str, Any] = {"count": len(data), "annotations": data,
-                              "editor": _graphiql_editor(SEQCOORD_GRAPHQL_URL, body)}
+                              "editor": _graphiql_editor(SEQCOORD_GRAPHIQL_URL, body)}
     if not data:
         result["note"] = (f"{qid} has none of these feature types. Call without feature_types "
                           "to see the ones it has.")

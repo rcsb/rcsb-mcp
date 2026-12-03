@@ -12,7 +12,7 @@ import asyncio
 
 import pytest
 
-from rcsb_mcp import queries, seqcoord
+from rcsb_mcp import client, queries, seqcoord
 from rcsb_mcp.feature_types import FEATURE_TYPE_SOURCES
 
 ALL = ["UNIPROT", "PDB_ENTITY", "PDB_INSTANCE", "PDB_INTERFACE"]
@@ -167,6 +167,17 @@ def test_a_sequence_without_the_asked_types_says_so(monkeypatch):
     assert result["count"] == 0 and "has none of these feature types" in result["note"]
     assert calls[1]["variables"]["filters"] is None  # the check asks whether the id exists at all
     _ = _refusal(monkeypatch, [[], []], query_id="4HHB_9", feature_types=["ACTIVE_SITE"])
+
+
+def test_the_editor_link_points_to_graphiql_not_the_graphql_endpoint(monkeypatch):
+    """The interactive editor URL must be SEQCOORD_GRAPHIQL_URL, not the POST-only /graphql API."""
+    data = [_annotation("UNIPROT", "P0A6F5", ["BINDING_SITE"])]
+    result, _ = _run(monkeypatch, [data])
+    assert result["editor"]["url"] == client.SEQCOORD_GRAPHIQL_URL
+
+    empty, _ = _run(monkeypatch, [[], [{"source": "UNIPROT"}]], query_id="4HHB_1",
+                    feature_types=["ACTIVE_SITE"])
+    assert empty["editor"]["url"] == client.SEQCOORD_GRAPHIQL_URL
 
 
 def _groel(chains="ABCDEFGHIJKLMN", per_chain=21, uniprot=2):
